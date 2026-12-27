@@ -2,7 +2,7 @@
 # Fields: term     (required)
 #         definition (required, one plain line)
 #         tagline  (optional, the big punchy line shown on the card)
-#         post     (optional, path of one of your PUBLIC posts)
+#         post     (optional, path of one of your swipes, e.g. /swipes/tokens-not-words/)
 # If a value contains a colon, wrap the whole text in double quotes.
 
 - term: harness

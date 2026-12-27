@@ -24,6 +24,12 @@ title: Debashis Biswal
 #   Hallo 👋, I’m Debashis Biswal — a Software Engineer with years of experience working with
 #   Ruby, Rails, JavaScript, SQL, AWS, and now on AI.
 #   This is my write-up where I pen down my journey through what I learn, build, and discover.
+description: >-
+  Bite-sized AI from the Age of Agents. Short swipeable decks on agents, LLMs
+  and RAG by Debashis Biswal, an applied AI engineer.
+author: Debashis Biswal
+lang: en
+timezone: Asia/Kolkata
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://debashiscodes.github.io" # change to your custom domain (e.g. https://debashisbiswal.com) if you use one
 # twitter_username: debashiscodes
@@ -32,8 +38,9 @@ url: "https://debashiscodes.github.io" # change to your custom domain (e.g. http
 # Build settings
 # Removed Minima theme as it is now a regular theme
 # theme: minima
-plugins:
-  - jekyll-feed
+# No plugins: the feed, sitemap and llms.txt are plain templates in the repo root,
+# and _plugins/swipe_markdown.rb publishes each swipe's raw Markdown.
+plugins: []
 
 nav:
   # - title: "TIL"
@@ -64,6 +71,10 @@ collections:
   elite:
     output: true
     permalink: /:path/
+  # Swipes: one Markdown file per deck in _swipes/, published at /swipes/<file-name>/
+  swipes:
+    output: true
+    permalink: /swipes/:name/
 
 defaults:
   - scope:
@@ -71,3 +82,15 @@ defaults:
       type: "elite"
     values:
       layout: elite
+  - scope:
+      path: ""
+      type: "swipes"
+    values:
+      layout: swipe
+
+exclude:
+  - README.md
+  - SWIPES.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor/

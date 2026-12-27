@@ -4,14 +4,15 @@ permalink: /llms.txt
 ---
 # {{ site.title }}
 
-> Tech write-ups in the age of agents: AI agents, RAG, Python, Ruby and Rust, by {{ site.title }}, a software engineer.
+> {{ site.description }}
 
-This site publishes short technical articles. Each link below points to a full article page. The RSS feed lists the same articles.
+Every swipe is a short deck of cards on one idea. Each one is published twice: as a web page, and as plain Markdown at the same address ending in .md, with cards separated by ---. The full text of every swipe is in one file at {{ '/llms-full.txt' | absolute_url }}.
 
-## Articles
-{% for post in site.posts %}{% if jekyll.environment == "development" or post.private != true %}
-- [{{ post.title }}]({{ post.url | absolute_url }}): {{ post.date | date: "%Y-%m-%d" }}{% endif %}{% endfor %}
+## Swipes
+{% assign swipes = site.swipes | sort: "date" | reverse %}{% for s in swipes %}
+- [{{ s.title }}]({{ s.url | split: '/' | join: '/' | append: '.md' | absolute_url }}): {{ s.description }}{% if s.topic %} Topic: {{ s.topic }}.{% endif %} Published {{ s.date | date: "%Y-%m-%d" }}.{% endfor %}
 
 ## Optional
-- [RSS feed]({{ "/feed.xml" | absolute_url }})
-- [GitHub](https://github.com/debashiscodes)
+- [All swipes in one file]({{ '/llms-full.txt' | absolute_url }})
+- [Atom feed]({{ '/feed.xml' | absolute_url }})
+- [Sitemap]({{ '/sitemap.xml' | absolute_url }})

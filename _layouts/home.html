@@ -1,26 +1,16 @@
 ---
 layout: default
 ---
-{%- comment -%} Visible posts only (private posts are hidden in production, same rule as before) {%- endcomment -%}
-{%- assign visible = "" | split: "" -%}
-{%- assign all_cats = "" -%}
-{%- for post in site.posts -%}
-  {%- if jekyll.environment == "development" or post.private != true -%}
-    {%- assign visible = visible | push: post -%}
-    {%- for c in post.categories -%}
-      {%- assign all_cats = all_cats | append: c | append: "," -%}
-    {%- endfor -%}
-  {%- endif -%}
+{%- comment -%} Swipes, newest first, and their topics ordered by how many swipes each has {%- endcomment -%}
+{%- assign swipes = site.swipes | sort: "date" | reverse -%}
+{%- assign topic_names = swipes | map: "topic" | compact | uniq -%}
+{%- assign topic_sortable = "" | split: "" -%}
+{%- for t in topic_names -%}
+  {%- assign n = swipes | where: "topic", t | size -%}
+  {%- assign key = n | prepend: "00" | slice: -3, 3 | append: "|" | append: t -%}
+  {%- assign topic_sortable = topic_sortable | push: key -%}
 {%- endfor -%}
-{%- assign cat_list = all_cats | downcase | split: "," -%}
-{%- assign cat_unique = cat_list | uniq -%}
-{%- assign cat_sortable = "" | split: "" -%}
-{%- for c in cat_unique -%}
-  {%- assign n = cat_list | where_exp: "x", "x == c" | size -%}
-  {%- assign key = n | prepend: "00" | slice: -3, 3 | append: "|" | append: c -%}
-  {%- assign cat_sortable = cat_sortable | push: key -%}
-{%- endfor -%}
-{%- assign cat_sorted = cat_sortable | sort | reverse -%}
+{%- assign topics_sorted = topic_sortable | sort | reverse -%}
 
 <div class="frame">
 
@@ -40,78 +30,86 @@ layout: default
     </div>
   </section>
 
+  {%- assign feed = swipes | slice: 0, 20 -%}
+  {%- if feed.size > 0 %}
+  <section id="swipes" class="stories" aria-labelledby="swipes-label">
+    <div class="stories-head">
+      <h2 class="label" id="swipes-label">Swipes</h2>
+      <p class="stories-hint" aria-hidden="true"><span class="hint-touch">tap or swipe</span><span class="hint-keys">click, or use <kbd>&larr;</kbd> <kbd>&rarr;</kbd></span></p>
+    </div>
+
+    <ul class="tray" id="tray" aria-label="Jump to a swipe">
+      {%- for s in feed %}
+      {%- assign slug = s.url | split: "/" | last %}
+      <li><a class="ring" href="{{ s.url | relative_url }}" data-deck="{{ slug }}" data-meta="{{ s.topic | downcase | escape }} · {{ s.date | date: '%b %-d' | downcase }}">
+        <span class="ring-face" aria-hidden="true"><span>{{ s.topic | downcase | escape }}</span></span>
+        <span class="ring-title">{{ s.title | escape }}</span>
+      </a></li>
+      {%- endfor %}
+    </ul>
+
+    <div class="player" id="player">
+      <div class="deck story-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Swipes, newest first">
+        {%- for s in feed %}
+        {% include swipe-slides.html doc=s story=true %}
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+  {%- endif %}
+
   {%- assign techs = "Agents,LLM,RAG,Claude,Python,Rails,Rust" | split: "," -%}
-  <div class="split">
-
-    <section class="block">
-      {%- assign pills = site.data.ai_pills -%}
-      {%- if pills and pills.size > 0 -%}
-      {%- assign g0 = pills | first -%}
-      <div class="wotd" id="pills">
-        <p class="wotd-cmd"><span class="pills-prompt">$</span> word <span id="pills-term">{{ g0.term | downcase | replace: " ", "-" | escape }}</span></p>
-        <p class="wotd-tag"{% unless g0.tagline %} hidden{% endunless %}><span class="pills-prompt">&#10095;</span> <span id="pills-tag">{{ g0.tagline | escape }}</span></p>
-        <p class="wotd-def"><span class="pills-prompt">&#10095;</span> <span id="pills-def">{{ g0.definition | escape }}</span> <a id="pills-link" class="pills-link" href="{{ g0.post | relative_url }}"{% unless g0.post %} hidden{% endunless %}>read the post</a></p>
-      </div>
-      <script type="application/json" id="pills-data" data-base="{{ site.baseurl | escape }}">{{ pills | jsonify }}</script>
-      {%- endif -%}
-    </section>
-
-    <section class="block block-flush" aria-label="I work with">
-      <h2 class="label label-pad">I work with</h2>
-      <div class="marquee">
-        <ul class="marquee-track marquee-text">
-          {%- for round in (1..2) -%}
-            {%- for t in techs -%}
-              <li{% if round == 2 %} aria-hidden="true"{% endif %}>{{ t }}</li>
-            {%- endfor -%}
+  <section class="block block-flush work" aria-label="I work with">
+    <h2 class="label label-pad">I work with</h2>
+    <div class="marquee">
+      <ul class="marquee-track marquee-text">
+        {%- for round in (1..2) -%}
+          {%- for t in techs -%}
+            <li{% if round == 2 %} aria-hidden="true"{% endif %}>{{ t }}</li>
           {%- endfor -%}
-        </ul>
-      </div>
-    </section>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
 
-  </div>
-
-  <section id="articles" class="board">
-    <h2 class="label label-pad">Articles</h2>
+  <section id="all" class="board" aria-labelledby="all-label">
+    <h2 class="label label-pad" id="all-label">All swipes</h2>
 
     <div class="toolbar">
       <label class="search">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input id="search" type="search" placeholder="Search articles..." autocomplete="off" spellcheck="false" aria-label="Search articles">
+        <input id="search" type="search" placeholder="Search swipes..." autocomplete="off" spellcheck="false" aria-label="Search swipes">
         <kbd aria-hidden="true">/</kbd>
       </label>
       <div class="tabs" role="tablist" aria-label="Filter by topic">
-        <button type="button" role="tab" class="tab is-active" aria-selected="true" data-filter="all">All <span>({{ visible.size }})</span></button>
-        {%- for entry in cat_sorted -%}
+        <button type="button" role="tab" class="tab is-active" aria-selected="true" data-filter="all">All <span>({{ swipes.size }})</span></button>
+        {%- for entry in topics_sorted -%}
           {%- assign parts = entry | split: "|" -%}
-          {%- assign tname = parts[1] -%}
-          <button type="button" role="tab" class="tab" aria-selected="false" data-filter="{{ tname }}">{% include category-label.html name=tname %} <span>({{ parts[0] | plus: 0 }})</span></button>
+          <button type="button" role="tab" class="tab" aria-selected="false" data-filter="{{ parts[1] | downcase | escape }}">{{ parts[1] | escape }} <span>({{ parts[0] | plus: 0 }})</span></button>
         {%- endfor -%}
       </div>
     </div>
 
-    <div class="table">
-      <ol class="rows" id="rows">
-        {%- for post in visible -%}
-          {%- capture cats -%}{%- for c in post.categories -%}{{ c | downcase }}{% unless forloop.last %} {% endunless %}{%- endfor -%}{%- endcapture -%}
-          <li class="row" data-cats="{{ cats }}" data-title="{{ post.title | downcase | escape }}">
-            <a class="row-link" href="{{ post.url | relative_url }}">
-              <span class="prompt" aria-hidden="true">&#10095;</span>
-              <span class="row-cmd"><span class="cur">/</span>{{ post.title | downcase | escape }}</span>
-              <time class="row-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-            </a>
-          </li>
-        {%- endfor -%}
-      </ol>
-      <p class="empty" id="empty" hidden>No articles match your search.</p>
-    </div>
+    <ol class="rows" id="rows">
+      {%- for s in swipes -%}
+        {%- assign slug = s.url | split: "/" | last -%}
+        <li class="row swipe-item" data-topic="{{ s.topic | downcase | escape }}" data-title="{{ s.title | downcase | escape }} {{ s.description | downcase | escape }}">
+          <a class="row-link" href="{{ s.url | relative_url }}" data-deck="{{ slug }}">
+            <span class="prompt" aria-hidden="true">&#10095;</span>
+            <span class="row-cmd"><span class="cur">/</span>{{ s.title | downcase | escape }}</span>
+                        <time class="row-date" datetime="{{ s.date | date_to_xmlschema }}">{{ s.date | date: "%b %-d, %Y" }}</time>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ol>
+    <p class="empty" id="empty"{% if swipes.size > 0 %} hidden{% endif %}>{% if swipes.size > 0 %}No swipes match your search.{% else %}First swipe coming soon.{% endif %}</p>
   </section>
 
 </div>
 
 <script>
 (function () {
-  var rows = Array.prototype.slice.call(document.querySelectorAll('#rows .row'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#rows .swipe-item'));
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   var input = document.getElementById('search');
   var empty = document.getElementById('empty');
@@ -120,14 +118,12 @@ layout: default
   function apply() {
     var q = input.value.trim().toLowerCase();
     var n = 0;
-    rows.forEach(function (row) {
-      var inCat = filter === 'all' || row.dataset.cats.split(' ').indexOf(filter) !== -1;
-      var inText = !q || row.dataset.title.indexOf(q) !== -1;
-      var show = inCat && inText;
-      row.hidden = !show;
+    items.forEach(function (item) {
+      var show = (filter === 'all' || item.dataset.topic === filter) && (!q || item.dataset.title.indexOf(q) !== -1);
+      item.hidden = !show;
       if (show) { n++; }
     });
-    empty.hidden = n !== 0;
+    if (items.length) { empty.hidden = n !== 0; }
   }
 
   function setFilter(f) {
@@ -141,12 +137,6 @@ layout: default
   }
 
   tabs.forEach(function (t) { t.addEventListener('click', function () { setFilter(t.dataset.filter); }); });
-  document.querySelectorAll('.topic').forEach(function (b) {
-    b.addEventListener('click', function () {
-      setFilter(b.dataset.topic);
-      document.getElementById('articles').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
   input.addEventListener('input', apply);
 
   document.addEventListener('keydown', function (e) {
@@ -155,33 +145,7 @@ layout: default
     else if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; apply(); input.blur(); }
   });
 
-  document.querySelectorAll('.cmd-copy').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
-      if (navigator.clipboard) { navigator.clipboard.writeText(btn.dataset.copy).then(done); }
-    });
-  });
-
   apply();
 })();
 </script>
-
-<script>
-(function () {
-  var holder = document.getElementById('pills-data');
-  if (!holder) return;
-  var items;
-  try { items = JSON.parse(holder.textContent); } catch (e) { return; }
-  if (!items || !items.length) return;
-  var base = holder.getAttribute('data-base') || '';
-  var d = new Date();
-  var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-  var item = items[day % items.length];
-  document.getElementById('pills-term').textContent = String(item.term).toLowerCase().replace(/\s+/g, '-');
-  document.getElementById('pills-def').textContent = item.definition;
-  var tag = document.getElementById('pills-tag');
-  if (item.tagline) { tag.textContent = item.tagline; tag.parentNode.hidden = false; } else { tag.parentNode.hidden = true; }
-  var link = document.getElementById('pills-link');
-  if (item.post) { link.href = base + item.post; link.hidden = false; } else { link.hidden = true; }
-})();
-</script>
+<script src="{{ '/assets/stories.js' | relative_url }}" defer></script>
