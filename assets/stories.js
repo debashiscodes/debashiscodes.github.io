@@ -74,6 +74,8 @@
   let target = 0;
   let current = null;
   let settleTimer;
+  let drag = null;
+  let dragged = false;  // a mouse drag just ended, so its click is not a tap
 
   const stride = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth);
   function go(i, instant) {
@@ -118,6 +120,8 @@
     }
   }
   function settle() {
+    if (drag) return;
+    track.classList.remove('is-dragging');
     target = index;
     const d = deckAt(index);
     status.textContent = slides[index].getAttribute('aria-label') || `Card ${index - d.start + 1} of ${d.count}`;
@@ -140,11 +144,54 @@
       else if ('copyLink' in button.dataset) copy(button, button.dataset.copyLink);
       return;
     }
+    if (dragged) { dragged = false; return; }
     if (e.target.closest('a, button, pre, code, input, textarea')) return;
     if (String(getSelection?.() || '').length) return;
     const box = track.getBoundingClientRect();
     go(target + (e.clientX - box.left < box.width * 0.3 ? -1 : 1));
   });
+
+  // Touch and trackpads scroll natively. A mouse needs drag support.
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, a, pre')) return;
+    drag = { x: e.clientX, left: track.scrollLeft, from: index, lastX: e.clientX, lastT: e.timeStamp, speed: 0, moved: false };
+    dragged = false;
+  });
+  track.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 5) return;
+      drag.moved = true;
+      track.setPointerCapture(e.pointerId);
+      track.classList.add('is-dragging');  // turns snapping off
+      getSelection?.()?.removeAllRanges();
+    }
+    e.preventDefault();
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) drag.speed = (e.clientX - drag.lastX) / dt;
+    drag.lastX = e.clientX;
+    drag.lastT = e.timeStamp;
+    track.scrollLeft = drag.left - dx;
+  });
+  const endDrag = e => {
+    if (!drag) return;
+    const { moved, x, from, speed, lastT } = drag;
+    drag = null;
+    if (!moved) return;
+    dragged = true;
+    setTimeout(() => { dragged = false; }, 0);  // the click, if any, fires before this
+    const dx = e.clientX - x;
+    const flick = e.timeStamp - lastT < 80 && Math.abs(speed) > 0.4 && Math.sign(speed) === Math.sign(dx);
+    const far = Math.abs(dx) > track.clientWidth * 0.25;
+    index = from;
+    go(flick || far ? from - Math.sign(dx) : from);
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 140);
+  };
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endDrag);
 
   // Rings and list rows play the swipe here instead of opening its page
   const swipes = document.getElementById('swipes');
