@@ -3,6 +3,7 @@ layout: post
 title:  "On Ruby's Garbage Collection"
 date:   2025-11-23 11:28:41 +0530
 categories: Ruby
+art: loop
 ---
 When you run a Ruby app (say a Rails app), it doesn’t exist in thin air.
 

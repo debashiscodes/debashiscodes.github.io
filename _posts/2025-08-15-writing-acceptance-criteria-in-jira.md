@@ -4,6 +4,7 @@ title:  "Writing Acceptance Criteria in Jira (that won't make developers hate yo
 date:   2025-08-15 11:28:41 +0530
 categories: Agile
 private: true
+art: check
 ---
 
 Sprint planning meeting 😕. Product owner presents a user story: `"As a user, I want to log in so I can access my account."`

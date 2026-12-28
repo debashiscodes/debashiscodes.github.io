@@ -4,6 +4,7 @@ title:  "Single vs Double Quotes in Ruby: When to Use What?"
 date:   2025-04-17 11:28:41 +0530
 categories: Ruby
 private: true
+art: quotes
 ---
 Strings in Ruby can be written using either `single quotes`('this is a string') or `double quotes`("this is also a string") — but they don't work exactly the same.
 

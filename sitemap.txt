@@ -1,0 +1,13 @@
+---
+layout: null
+permalink: /sitemap.md
+---
+# {{ site.title }}: sitemap
+
+- [Home]({{ "/" | absolute_url }})
+- [llms.txt]({{ "/llms.txt" | absolute_url }})
+- [RSS feed]({{ "/feed.xml" | absolute_url }})
+
+## Articles
+{% for post in site.posts %}{% if post.private != true %}
+- [{{ post.title }}]({{ post.url | absolute_url }}): {{ post.date | date: "%Y-%m-%d" }}{% endif %}{% endfor %}

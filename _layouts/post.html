@@ -40,3 +40,28 @@ layout: default
     <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
   </article>
 {% endif %}
+
+<script>
+// Copy button on every code block
+document.querySelectorAll('.post-content pre').forEach(function (pre) {
+  if (!navigator.clipboard) { return; }
+  var box = pre.parentNode;
+  if (!box.classList.contains('highlight')) {
+    box = document.createElement('div');
+    pre.parentNode.insertBefore(box, pre);
+    box.appendChild(pre);
+  }
+  box.classList.add('code-box');
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'code-copy';
+  btn.textContent = 'Copy';
+  btn.addEventListener('click', function () {
+    navigator.clipboard.writeText(pre.textContent.replace(/\n$/, '')).then(
+      function () { btn.textContent = 'Copied'; },
+      function () { btn.textContent = 'Failed'; }
+    ).then(function () { setTimeout(function () { btn.textContent = 'Copy'; }, 1500); });
+  });
+  box.appendChild(btn);
+});
+</script>

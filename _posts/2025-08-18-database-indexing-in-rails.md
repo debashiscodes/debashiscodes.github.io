@@ -4,6 +4,7 @@ title:  "Database Indexing in Rails (or: Why your queries are slow and what to d
 date:   2025-08-18 11:28:41 +0530
 categories: Rails
 private: true
+art: gauge
 ---
 
 That moment when your app suddenly feels like molasses...

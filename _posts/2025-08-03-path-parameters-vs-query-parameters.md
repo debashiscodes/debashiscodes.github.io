@@ -4,6 +4,7 @@ title:  "Path Parameters vs Query Parameters"
 date:   2025-08-03 11:28:41 +0530
 categories: Rails
 private: true
+art: path
 ---
 
 OK so... Path Parameters vs Query Parameters (and why I kept mixing them up)
