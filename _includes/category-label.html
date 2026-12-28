@@ -1,1 +1,1 @@
-{%- if include.name == "ai" -%}AI{%- else -%}{{ include.name | capitalize }}{%- endif -%}
+{%- case include.name -%}{%- when "ai", "llm", "rag", "mcp" -%}{{ include.name | upcase }}{%- else -%}{{ include.name | capitalize }}{%- endcase -%}

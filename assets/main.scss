@@ -333,13 +333,16 @@ code, pre { font-family: var(--mono); }
 .lost-prompt { color: var(--accent); }
 
 /* Plain-text scrolling items */
-.marquee-text { gap: 0; padding: 0; animation-name: scroll-half; animation-duration: 80s; }
+.marquee-text { gap: 0; padding: 0; animation-name: scroll-half; animation-duration: 90s; }
 .marquee-text li {
   padding-right: 48px;
   font: 500 18px/1 var(--mono);
   color: var(--fg-muted);
   white-space: nowrap;
 }
+.marquee-text li span { color: var(--fg-faint); }
+.stack-cmd { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.stack-cmd span { color: var(--accent); }
 @keyframes scroll-half { to { transform: translateX(-50%); } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -485,7 +488,8 @@ code, pre { font-family: var(--mono); }
 .art.rails .f, .art.elixir .f { fill: #7f78bd; }
 .art.ai .f { fill: #5f8f7b; }
 @media (max-width: 639px) { .cards { gap: 20px; } .card-link { min-height: 288px; } }
-.art.agents .f { fill: #7f78bd; } .art.claude .f { fill: var(--accent); }
+.art.agents .f { fill: #7f78bd; } .art.evals .f, .art.llm .f { fill: #5f8f7b; }
+.art.mcp .f, .art.guardrails .f, .art.claude .f { fill: var(--accent); }
 
 /* ===== Copy button on code blocks ===== */
 .code-box { position: relative; }

@@ -26,7 +26,7 @@ layout: default
 
   <section class="hero">
     <div class="hero-art">
-      <h1 class="sr-only">{{ site.title | escape }}</h1>
+      <h1 class="sr-only">{{ site.title | escape }}: {{ site.tagline | escape }}</h1>
       <pre class="ascii" aria-hidden="true">██████╗ ███████╗██████╗  █████╗ ███████╗██╗  ██╗██╗███████╗
 ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔════╝██║  ██║██║██╔════╝
 ██║  ██║█████╗  ██████╔╝███████║███████╗███████║██║███████╗
@@ -40,14 +40,14 @@ layout: default
     </div>
   </section>
 
-  {%- assign techs = "Agents,LLM,RAG,Claude,Python,Rails,Rust" | split: "," -%}
+  {%- assign techs = "agents,mcp,tool-calling,rag,context-engineering,evals,guardrails,observability,llm,fine-tuning,inference,edge-ai,claude-code,python,fastapi,ruby-on-rails,aws" | split: "," -%}
   <section class="block block-flush" aria-label="I work with">
-    <h2 class="label label-pad">I work with</h2>
+    <h2 class="label label-pad stack-cmd"><span>$</span> ls ~/stack</h2>
     <div class="marquee">
       <ul class="marquee-track marquee-text">
-        {%- for round in (1..4) -%}
+        {%- for round in (1..2) -%}
           {%- for t in techs -%}
-            <li{% if round > 1 %} aria-hidden="true"{% endif %}>{{ t }}</li>
+            <li{% if round > 1 %} aria-hidden="true"{% endif %}>{{ t }}<span>/</span></li>
           {%- endfor -%}
         {%- endfor -%}
       </ul>
@@ -90,7 +90,7 @@ layout: default
               </span>
               <span class="card-body">
                 <h3 class="card-title">{{ post.title | remove: "`" | escape }}</h3>
-                <span class="card-text">{{ post.excerpt | strip_html | normalize_whitespace | truncate: 180 }}</span>
+                <span class="card-text">{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 180 }}</span>
               </span>
               <span class="card-foot">
                 <span class="card-topics">
