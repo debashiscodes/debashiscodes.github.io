@@ -492,8 +492,6 @@ code, pre { font-family: var(--mono); }
 .story-open { pointer-events: auto; padding: 6px 0; margin: -6px 0; }
 .story-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 .player.is-ready .story-track .slide { cursor: default; user-select: text; }
-@media (hover: hover) and (pointer: fine) { .player.is-ready .story-track .slide { cursor: grab; } }
-.player .story-track.is-dragging .slide { cursor: grabbing; user-select: none; }
 .player .arrow { z-index: 3; }
 
 /* ---------- Swipe page ---------- */
@@ -597,8 +595,8 @@ a.slide-path:hover { text-decoration: underline; text-underline-offset: 3px; }
 .arrow--next { right: -20px; }
 @media (hover: hover) and (pointer: fine) {
   .arrow { display: grid; }
-  .stage:hover .arrow, .player:hover .arrow, .arrow:focus-visible { opacity: 1; }
-  .stage .arrow:disabled, .player .arrow:disabled { opacity: 0; pointer-events: none; }
+  .stage:hover .arrow, .arrow:focus-visible { opacity: 1; }
+  .stage .arrow:disabled { opacity: 0; pointer-events: none; }
 }
 
 /* Next up */
